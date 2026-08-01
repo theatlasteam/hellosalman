@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://4b2xw8ao1nd0"]
+
+[ext_resource type="Script" uid="uid://ohiyo51n818d" path="res://scripts/salman_npc.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://d4en8nilspey8" path="res://assets/models/salman_npc.glb" id="2"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
+radius = 0.4
+height = 1.8
+
+[node name="SalmanNPC" type="CharacterBody3D" unique_id=91407259]
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1631305558]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_1")
+
+[node name="Model" parent="." unique_id=680547316 instance=ExtResource("2")]
+transform = Transform3D(0.409, 0, 0, 0, 0.409, 0, 0, 0, 0.409, 0, 0, 0)

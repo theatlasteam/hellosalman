@@ -6,7 +6,7 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(0.9, 0.9, 0.9)
 
-[node name="Prop" type="RigidBody3D"]
+[node name="Prop" type="RigidBody3D" groups=["crate_prop"]]
 script = ExtResource("1")
 mass = 6.0
 

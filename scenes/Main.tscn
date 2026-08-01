@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://scenes/TouchControls.tscn" id="17"]
 [ext_resource type="PackedScene" path="res://scenes/EndingOverlay.tscn" id="19"]
 [ext_resource type="Script" path="res://scripts/flavor_prop.gd" id="21"]
+[ext_resource type="PackedScene" path="res://scenes/SalmanNPC.tscn" id="23"]
 [ext_resource type="Texture2D" path="res://assets/textures/sky_panorama.png" id="22"]
 
 ; Real blue sky with clouds -- a generated equirectangular panorama
@@ -135,6 +136,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -8)
 
 [node name="Mailbox" parent="." unique_id=230375997 instance=ExtResource("5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 11.5)
+
+; Salman, wandering the street -- see salman_npc.gd for the wander/detect
+; AI. Spawned on one of his own wander waypoints.
+[node name="SalmanNPC" parent="." instance=ExtResource("23")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 ; Outdoor clutter -- a discarded fence rail near Salman's, bins by the
 ; player's house. Each is wrapped in a StaticBody3D with flavor_prop.gd so
