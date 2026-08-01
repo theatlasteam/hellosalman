@@ -1,0 +1,187 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/salman_house.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/Door.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/Ladder.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/salman_house_tier1.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/models/salman_house_tier2.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/models/salman_house_tier3.glb" id="6"]
+[ext_resource type="PackedScene" path="res://assets/models/salman_house_tier4.glb" id="7"]
+[ext_resource type="PackedScene" path="res://assets/models/salman_house_tier5.glb" id="8"]
+[ext_resource type="Script" path="res://scripts/summit_zone.gd" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/BreakableWindow.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/TrashBinProp.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/TrashBagProp.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/Prop.tscn" id="14"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_summit"]
+size = Vector3(2.5, 1.0, 2.5)
+
+[node name="SalmanHouse" type="Node3D"]
+script = ExtResource("1")
+is_player_house = false
+house_id = "salman_house"
+door_path = NodePath("Door/DoorBody")
+
+; Tier1: ground floor, has the front door.
+[node name="Tier1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+
+[node name="Model" parent="Tier1" instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, -1.7, 0)
+
+; Tier2: offset + rotated for the leaning-tower look.
+[node name="Tier2" type="StaticBody3D" parent="."]
+transform = Transform3D(0.995, 0, 0.105, 0, 1, 0, -0.105, 0, 0.995, 0.8, 5.0, -0.4)
+
+[node name="Model" parent="Tier2" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, -1.6, 0)
+
+; Tier3: further offset and rotated the other way.
+[node name="Tier3" type="StaticBody3D" parent="."]
+transform = Transform3D(0.985, 0, -0.174, 0, 1, 0, 0.174, 0, 0.985, -1.0, 8.1, 0.5)
+
+[node name="Model" parent="Tier3" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, -1.5, 0)
+
+; Tier4: continuing the chaotic lean.
+[node name="Tier4" type="StaticBody3D" parent="."]
+transform = Transform3D(0.974, 0, 0.225, 0, 1, 0, -0.225, 0, 0.974, 1.1, 11.0, -0.6)
+
+[node name="Model" parent="Tier4" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, -1.4, 0)
+
+; Tier5: top-most, most extreme offset/rotation.
+[node name="Tier5" type="StaticBody3D" parent="."]
+transform = Transform3D(0.961, 0, -0.276, 0, 1, 0, 0.276, 0, 0.961, -0.9, 13.7, 0.5)
+
+[node name="Model" parent="Tier5" instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, -1.3, 0)
+
+; Per-tier wall/floor/roof collision (with real door + window gaps) is
+; built at runtime by salman_house.gd, matching the same layout math used
+; to generate the visual mesh -- replaces what used to be a single solid
+; box per tier that made the whole interior physically inaccessible.
+;
+; Reaching the top of the tower is the game's "ending" trigger -- see
+; main.gd's GameState.stage_changed handler (stage 3).
+[node name="SummitZone" type="Area3D" parent="Tier5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("9")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Tier5/SummitZone"]
+shape = SubResource("BoxShape3D_summit")
+
+; COORDINATE NOTE (applies to any child placed directly under a TierN
+; node): each TierN StaticBody3D's own origin sits at that tier's CENTER
+; height (its CollisionShape3D has no offset, matching the pattern that
+; its BoxShape3D is centered on the body), with the Model child re-offset
+; by -h/2 to bring the model's base-at-zero geometry back down to the true
+; ground. That means a child node's local y=+h/2 is the ROOF, NOT +h.
+
+; Breakable windows on the front-facing wall of the first three tiers --
+; break them by interacting (E) up close, or by throwing a crate/prop at
+; them from a distance (BreakableWindow's ImpactZone watches for fast
+; carryable bodies). Positions use the TierN-local convention documented
+; above the lore notes (y relative to tier CENTER); x/z approximate the
+; corresponding window gaps computed by _wall_gaps() in
+; blender/salman_house.py for win_front=2 on tiers 1-3.
+[node name="WindowTier1_L" parent="Tier1" instance=ExtResource("11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.0, 3.9)
+
+[node name="WindowTier1_R" parent="Tier1" instance=ExtResource("11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.0, 3.9)
+
+[node name="WindowTier2_L" parent="Tier2" instance=ExtResource("11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 0.1, 3.4)
+
+[node name="WindowTier2_R" parent="Tier2" instance=ExtResource("11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 0.1, 3.4)
+
+[node name="WindowTier3_L" parent="Tier3" instance=ExtResource("11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.083, 0.2, 2.9)
+
+[node name="WindowTier3_R" parent="Tier3" instance=ExtResource("11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.083, 0.2, 2.9)
+
+[node name="WindowTier4" parent="Tier4" instance=ExtResource("11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.3, 2.4)
+
+; Interior clutter inside Tier1 (the only tier with real floor-level
+; access via the door) -- trash bin and trash bag are pickupable
+; RigidBody3D props (TrashBinProp/TrashBagProp, same prop.gd carry/throw
+; logic as the crates), the rest are plain crates. Dropped slightly above
+; the floor and left to settle under gravity rather than placed exactly on
+; it, since exact rest height isn't easy to verify without the editor.
+[node name="ClutterTrashBin" parent="Tier1" instance=ExtResource("12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, -1.5, 2.0)
+
+[node name="ClutterTrashBag" parent="Tier1" instance=ExtResource("13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -1.5, 2.3)
+
+[node name="ClutterCrate1" parent="Tier1" instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, -1.5, -2.0)
+
+[node name="ClutterCrate2" parent="Tier1" instance=ExtResource("14")]
+transform = Transform3D(0.94, 0, 0.342, 0, 1, 0, -0.342, 0, 0.94, 3.2, -1.5, -1.6)
+
+[node name="ClutterCrate3" parent="Tier1" instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, -1.5, -2.5)
+
+; A junk pile in the yard near the fence ladder -- same pickupable props,
+; just outdoors this time.
+[node name="YardTrashBin" parent="." instance=ExtResource("12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 0.1, 1.6)
+
+[node name="YardTrashBag" parent="." instance=ExtResource("13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.1, 1.8)
+
+[node name="YardCrate1" parent="." instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7, 0.5, 1.2)
+
+; A ladder leaning against the inside of the property fence -- purely
+; flavor clutter, not an intended entry point (fence collision stays
+; solid all the way around; the stacking-crates approach is still the way
+; in). West wall of the SALMAN_FENCE ring (half=7 around SalmanHouse's own
+; origin, per main.gd) sits at local x=-7; placed just inside it.
+;
+; Rotation: the ladder's climbing face (where the rungs are visible) is
+; along its own local Z axis by construction, which only works flush
+; against a wall running along X. Our west wall instead runs along Z (its
+; normal points along X) -- with only a lean-tilt applied and no yaw, the
+; ladder showed up edge-on/sideways to the wall instead of resting flat
+; against it. Fixed by yawing 90 degrees first (local Z -> world +X, so
+; rungs face into the yard and the ladder's width runs along the wall),
+; THEN applying the lean tilt on top of that in world space.
+[node name="FenceLadder" parent="." instance=ExtResource("3")]
+transform = Transform3D(0, 0, -1, -0.1736, 0.985, 0, 0.985, 0.1736, 0, -6.7, 1.5, 0)
+
+[node name="Door" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.44722283, 0, 3.9)
+
+; Exterior ladders connecting each tier -- placed at points that fall
+; within both adjacent tiers' (unrotated-approx) footprints. Taller gaps
+; (tier height > 3m, the fixed ladder length) use two overlapping ladder
+; instances stacked to cover the full climb; shorter gaps use one.
+; Assumption: exact wall-hugging alignment wasn't verifiable without the
+; Godot editor open -- nudge x/z slightly in-editor if a ladder floats
+; off its wall.
+[node name="LadderTier1to2_A" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.5, 1.5)
+
+[node name="LadderTier1to2_B" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.9, 1.5)
+
+[node name="LadderTier2to3_A" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 4.9, 1.0)
+
+[node name="LadderTier2to3_B" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 5.1, 1.0)
+
+[node name="LadderTier3to4" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 8.1, 1.0)
+
+[node name="LadderTier4to5" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 11.0, 0.0)

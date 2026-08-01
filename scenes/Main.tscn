@@ -1,0 +1,266 @@
+[gd_scene format=3 uid="uid://dn8lknw0l8prl"]
+
+[ext_resource type="Script" uid="uid://bv1ngjhvvjv4m" path="res://scripts/main.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://bghejwei3p1qr" path="res://scenes/House.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/SalmanHouse.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/Mailbox.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/HUD.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/StartScreen.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/PauseOverlay.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/LetterOverlay.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://assets/models/trash_bin.glb" id="11"]
+[ext_resource type="PackedScene" path="res://assets/models/trash_bag.glb" id="12"]
+[ext_resource type="PackedScene" path="res://assets/models/board.glb" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/Prop.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/TableProp.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/SofaProp.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/TouchControls.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://scenes/EndingOverlay.tscn" id="19"]
+[ext_resource type="Script" path="res://scripts/flavor_prop.gd" id="21"]
+[ext_resource type="Texture2D" path="res://assets/textures/sky_panorama.png" id="22"]
+
+; Real blue sky with clouds -- a generated equirectangular panorama
+; (blender/gen_sky.py, plain Pillow) rather than the flat procedural
+; gradient it replaces, since ProceduralSkyMaterial has no cloud support.
+; Ambient/fog/sun below were also brought up to a daytime register to
+; match it -- the old dusk purple fog/light under a bright blue sky would
+; have looked broken rather than just "different sky".
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_day"]
+panorama = ExtResource("22")
+
+[sub_resource type="Sky" id="Sky_day"]
+sky_material = SubResource("PanoramaSkyMaterial_day")
+
+[sub_resource type="Environment" id="Environment_dusk"]
+background_mode = 2
+sky = SubResource("Sky_day")
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.68, 0.78, 1)
+ambient_light_energy = 0.9
+fog_enabled = true
+fog_light_color = Color(0.68, 0.78, 0.9, 1)
+fog_density = 0.006
+fog_depth_begin = 20.0
+fog_depth_end = 140.0
+tonemap_mode = 2
+tonemap_white = 1.4
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 1.6
+glow_enabled = true
+glow_intensity = 0.35
+glow_bloom = 0.03
+glow_hdr_threshold = 1.2
+
+; Ground is a single plane recentered under the player every frame (see
+; main.gd _process) rather than a genuinely unbounded mesh -- avoids float
+; precision issues from wandering far from the world origin while still
+; reading as an infinite field, since its half-size (100) comfortably
+; exceeds the fog draw distance (85), so its edge is never visible.
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+size = Vector2(200, 200)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_grass"]
+albedo_color = Color(0.16, 0.32, 0.14, 1)
+roughness = 0.95
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(200, 0.2, 200)
+
+; Road now spans the whole extended plot (matches PLOT_HALF_SIZE*2 in
+; main.gd); dashes and curbs are generated procedurally by main.gd
+; (_build_road_details) instead of hand-placed, since a 160m road would
+; need dozens of hand-authored dash segments otherwise.
+[sub_resource type="PlaneMesh" id="PlaneMesh_road"]
+size = Vector2(8, 170)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_road"]
+albedo_color = Color(0.1, 0.1, 0.11, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trashbin"]
+size = Vector3(0.73, 1.0, 0.63)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trashbag"]
+size = Vector3(0.81, 0.6, 0.81)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_board"]
+size = Vector3(9.83, 0.248, 0.085)
+
+[node name="Main" type="Node3D" unique_id=1452406203]
+script = ExtResource("1")
+
+[node name="Environment" type="Node3D" parent="." unique_id=1253893936]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Environment" unique_id=1503968886]
+transform = Transform3D(0.65, -0.55, 0.52, 0, 0.68, 0.73, -0.76, -0.47, 0.44, 0, 8, 0)
+light_color = Color(1.0, 0.97, 0.9, 1)
+light_energy = 1.3
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=976376350]
+environment = SubResource("Environment_dusk")
+
+[node name="Ground" type="StaticBody3D" parent="Environment" unique_id=400732771]
+
+[node name="GroundMesh" type="MeshInstance3D" parent="Environment/Ground" unique_id=1569118848]
+mesh = SubResource("PlaneMesh_ground")
+surface_material_override/0 = SubResource("StandardMaterial3D_grass")
+
+[node name="GroundCollision" type="CollisionShape3D" parent="Environment/Ground" unique_id=1696525116]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("BoxShape3D_ground")
+
+[node name="Road" type="MeshInstance3D" parent="Environment" unique_id=587625046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("PlaneMesh_road")
+surface_material_override/0 = SubResource("StandardMaterial3D_road")
+
+[node name="RoadDetails" type="Node3D" parent="Environment"]
+
+[node name="Fence" type="Node3D" parent="Environment" unique_id=1820105109]
+
+[node name="SalmanFence" type="Node3D" parent="Environment"]
+
+[node name="Player" parent="." unique_id=579332833 instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1, 15)
+
+[node name="PlayerHouse" parent="." unique_id=1655266237 instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.1061914, 8)
+is_player_house = true
+house_id = "player_house"
+
+[node name="SalmanHouse" parent="." unique_id=984691056 instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -8)
+
+[node name="Mailbox" parent="." unique_id=230375997 instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 11.5)
+
+; Outdoor clutter -- a discarded fence rail near Salman's, bins by the
+; player's house. Each is wrapped in a StaticBody3D with flavor_prop.gd so
+; they're interactable (a one-line atmosphere toast, no collection) --
+; also gives them actual collision, which the bare glb instances lacked.
+[node name="TrashBin" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 0, 9.2)
+script = ExtResource("21")
+flavor_text = "🗑️ Мусорный бак. Забыт вместе с остальным домом."
+
+[node name="Model" parent="TrashBin" instance=ExtResource("11")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TrashBin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_trashbin")
+
+[node name="TrashBag" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0, 9.7)
+script = ExtResource("21")
+flavor_text = "🗑️ Пакет с мусором. Никто не забрал его в день переезда."
+
+[node name="Model" parent="TrashBag" instance=ExtResource("12")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TrashBag"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("BoxShape3D_trashbag")
+
+[node name="FallenBoard" type="StaticBody3D" parent="."]
+transform = Transform3D(0.906, 0, 0.423, 0, 1, 0, -0.423, 0, 0.906, 7.0, 0, -3.0)
+script = ExtResource("21")
+flavor_text = "🪵 Обломок доски от старого забора. На ней когда-то что-то писали."
+
+[node name="Model" parent="FallenBoard" instance=ExtResource("13")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FallenBoard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.124, 0)
+shape = SubResource("BoxShape3D_board")
+
+
+; Warm porch lights near each front door -- cheap, high-impact atmosphere
+; for a dusk street scene; Salman's is dimmer/cooler to read as "off".
+[node name="PorchLight" type="OmniLight3D" parent="PlayerHouse"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 2.2, 2.3)
+light_color = Color(1.0, 0.82, 0.55, 1)
+light_energy = 1.4
+omni_range = 6.0
+shadow_enabled = true
+
+[node name="PorchLight" type="OmniLight3D" parent="SalmanHouse"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 3.7)
+light_color = Color(0.55, 0.65, 0.6, 1)
+light_energy = 0.5
+omni_range = 6.0
+shadow_enabled = false
+
+; A scattering of pickupable/throwable crates around the street.
+[node name="Crates" type="Node3D" parent="."]
+
+[node name="Crate1" parent="Crates" instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0.3, 13)
+
+[node name="Crate2" parent="Crates" instance=ExtResource("14")]
+transform = Transform3D(0.94, 0, 0.342, 0, 1, 0, -0.342, 0, 0.94, -6.9, 0.3, 12.3)
+
+[node name="Crate6" parent="Crates" instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0.3, 4.0)
+
+[node name="Crate7" parent="Crates" instance=ExtResource("14")]
+transform = Transform3D(0.985, 0, 0.174, 0, 1, 0, -0.174, 0, 0.985, -2.5, 0.3, -14.0)
+
+; Climbing aids left just outside Salman's fence (fence ring is centered
+; on SalmanHouse's position (10,0,-8) with half-size 7, so its south wall
+; sits at world z=-1 -- these all sit just past that, near the door side).
+[node name="Crate3" parent="Crates" instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 0.3, -0.4)
+
+[node name="Crate4" parent="Crates" instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 0.3, -0.4)
+
+[node name="Crate5" parent="Crates" instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.35, 0.9, -0.4)
+
+[node name="ClimbTable" parent="Crates" instance=ExtResource("15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0, 0, -0.5)
+
+[node name="ClimbSofa" parent="Crates" instance=ExtResource("16")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.5, 0, -0.5)
+
+; A few more crates scattered further down the (now much longer) street.
+[node name="Crate8" parent="Crates" instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0.3, 25.0)
+
+[node name="Crate9" parent="Crates" instance=ExtResource("14")]
+transform = Transform3D(0.985, 0, 0.174, 0, 1, 0, -0.174, 0, 0.985, -5.4, 0.3, 24.5)
+
+[node name="Crate10" parent="Crates" instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 0.3, -25.0)
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=1734482]
+
+[node name="HUD" parent="UI" unique_id=1197748148 instance=ExtResource("6")]
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TouchControls" parent="UI" instance=ExtResource("17")]
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="StartScreen" parent="UI" unique_id=1199274266 instance=ExtResource("7")]
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PauseOverlay" parent="UI" unique_id=407182932 instance=ExtResource("8")]
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LetterOverlay" parent="UI" unique_id=18486623 instance=ExtResource("9")]
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="EndingOverlay" parent="UI" instance=ExtResource("19")]
+grow_horizontal = 2
+grow_vertical = 2
+
+[connection signal="mailbox_opened" from="Mailbox" to="." method="_on_mailbox_opened"]
+[connection signal="clicked" from="UI/StartScreen" to="." method="_on_start_screen_clicked"]
+[connection signal="clicked" from="UI/PauseOverlay" to="." method="_on_pause_overlay_clicked"]
+[connection signal="clicked" from="UI/EndingOverlay" to="." method="_on_ending_overlay_clicked"]
+[connection signal="clicked" from="UI/LetterOverlay" to="." method="_on_letter_overlay_clicked"]

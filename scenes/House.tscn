@@ -1,0 +1,75 @@
+[gd_scene format=3 uid="uid://bghejwei3p1qr"]
+
+[ext_resource type="Script" uid="uid://c4b25mladsj1w" path="res://scripts/house.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/Door.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://bcbi16jqxnmix" path="res://assets/models/player_house.glb" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/SofaProp.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/TableProp.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ArmchairProp.tscn" id="6"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_back"]
+size = Vector3(5, 2.6, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_side"]
+size = Vector3(0.2, 2.6, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_front_half"]
+size = Vector3(2.0, 2.6, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lintel"]
+size = Vector3(1.0, 0.6, 0.2)
+
+[node name="House" type="Node3D" unique_id=46658508]
+script = ExtResource("1")
+house_id = "house"
+door_path = NodePath("Door/DoorBody")
+
+[node name="Exterior" type="StaticBody3D" parent="." unique_id=1087784508]
+
+[node name="Model" parent="Exterior" unique_id=1375133288 instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+
+; The house is now hollow (real model geometry), so a single solid box would
+; block the door opening. Collision is split into wall segments with a gap
+; matching the door (0.9m wide, centered near x=0 on the front wall at z=2)
+; so the player can actually walk through the doorway.
+[node name="CollisionBack" type="CollisionShape3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -1.9)
+shape = SubResource("BoxShape3D_back")
+
+[node name="CollisionLeft" type="CollisionShape3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1.3, 0)
+shape = SubResource("BoxShape3D_side")
+
+[node name="CollisionRight" type="CollisionShape3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.3, 0)
+shape = SubResource("BoxShape3D_side")
+
+[node name="CollisionFrontLeft" type="CollisionShape3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.3, 1.9)
+shape = SubResource("BoxShape3D_front_half")
+
+[node name="CollisionFrontRight" type="CollisionShape3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.3, 1.9)
+shape = SubResource("BoxShape3D_front_half")
+
+[node name="CollisionLintel" type="CollisionShape3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 1.9)
+shape = SubResource("BoxShape3D_lintel")
+
+[node name="Door" parent="." unique_id=165377579 instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.44722283, 0, 1.9789815)
+
+; Interior furniture -- each is a pickupable RigidBody3D (SofaProp/TableProp/
+; ArmchairProp, using the same prop.gd carry/throw logic as the crates),
+; placed clear of the door's central walk path (x -0.5..0.5).
+[node name="Furniture" type="Node3D" parent="."]
+
+[node name="Sofa" parent="Furniture" instance=ExtResource("4")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, -1.35)
+
+[node name="Table" parent="Furniture" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0, -0.3)
+
+[node name="Armchair" parent="Furniture" instance=ExtResource("6")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.3, 0, -0.2)

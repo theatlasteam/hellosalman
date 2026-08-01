@@ -1,0 +1,30 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ladder.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/ladder.glb" id="2"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(0.5, 3.0, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
+size = Vector3(0.8, 3.0, 0.8)
+
+[node name="Ladder" type="Node3D"]
+script = ExtResource("1")
+
+[node name="CollisionColumn" type="StaticBody3D" parent="."]
+
+; Blender-authored (Z-up) model needs the same axis correction every other
+; custom-built asset in this pipeline uses to sit upright in Godot's Y-up.
+[node name="Model" parent="CollisionColumn" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CollisionColumn"]
+shape = SubResource("BoxShape3D_1")
+
+[node name="LadderZone" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LadderZone"]
+shape = SubResource("BoxShape3D_2")

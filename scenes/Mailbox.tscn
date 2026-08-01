@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/mailbox.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/mailbox.glb" id="2"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(0.25, 0.9, 0.25)
+
+[node name="Mailbox" type="StaticBody3D"]
+script = ExtResource("1")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+
+; The old placeholder box was centered on the node origin (spanning
+; -0.45..0.45, i.e. half-buried in the ground). The real model's origin is
+; at its base (ground level), so the collision box is shifted up by half its
+; height to sit flush with the visible mailbox instead of duplicating that
+; buried-box quirk.
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("BoxShape3D_1")

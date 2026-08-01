@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://c8qgxxfy5wfyc"]
+
+[ext_resource type="Script" uid="uid://bfb2hpp00dgyo" path="res://scripts/prop.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://bcaxtjkc0jxwu" path="res://assets/models/sofa.glb" id="2"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(0.975, 0.95, 2)
+
+[node name="SofaProp" type="RigidBody3D" unique_id=987498271]
+mass = 25.0
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1184767018]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 0)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Model" parent="." unique_id=1380830549 instance=ExtResource("2")]

@@ -1,0 +1,134 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/touch_controls.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/touch_joystick.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/touch_look_zone.gd" id="3"]
+
+[node name="TouchControls" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1")
+
+; Right-side drag zone for camera look. Deliberately stops short of the
+; bottom strip (bottom=0.78) and left edge (left=0.35) so it doesn't swallow
+; touches meant for the button row or the joystick -- raw touch/_input
+; tracking ignores Control z-order, so overlap has to be avoided by layout
+; rather than relying on draw order.
+[node name="LookZone" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.35
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.78
+mouse_filter = 2
+script = ExtResource("3")
+
+[node name="Joystick" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -164.0
+offset_right = 164.0
+offset_bottom = -24.0
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="Base" type="ColorRect" parent="Joystick"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.18)
+
+[node name="Knob" type="ColorRect" parent="Joystick"]
+layout_mode = 0
+offset_left = 45.0
+offset_top = 45.0
+offset_right = 95.0
+offset_bottom = 95.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.45)
+
+[node name="PauseButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 76.0
+offset_bottom = 56.0
+text = "II"
+
+[node name="FlashlightButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+offset_left = 88.0
+offset_top = 16.0
+offset_right = 148.0
+offset_bottom = 56.0
+text = "💡"
+
+[node name="SprintButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -336.0
+offset_top = -84.0
+offset_right = -256.0
+offset_bottom = -20.0
+text = "БЕГ"
+
+[node name="InteractButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -252.0
+offset_top = -84.0
+offset_right = -172.0
+offset_bottom = -20.0
+text = "E"
+
+[node name="JumpButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -168.0
+offset_top = -84.0
+offset_right = -88.0
+offset_bottom = -20.0
+text = "⤒"
+
+[node name="ThrowButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -84.0
+offset_top = -84.0
+offset_right = -20.0
+offset_bottom = -20.0
+text = "⇒"
